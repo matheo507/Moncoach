@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}*{box-sizing:border-box}</style>
+<title>MonCoach Muscu</title>
+<meta name="claude:search" content="Appli de musculation en version d'essai, en français. On suit un programme d'un mois et un coach pose six questions pour composer une séance. Fond sombre et vert vif.">
+<style>
+/* une colonne façon appli mobile, un seul thème sombre */
+:root{color-scheme:dark;--bg:#111315;--card:#1e2124;--fg:#f4f4f0;--mut:#b5b8ba;--acc:#c6f432;--on:#111315}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding-block:24px;padding-left:16px;padding-right:16px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:30px;line-height:1.15}p{margin:0}
+.m{color:var(--mut)}.a{color:var(--acc);font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:18px;white-space:pre-line}
+button{font:inherit;font-weight:700;min-height:52px;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--fg);cursor:pointer;padding:10px 14px}
+button.p{background:var(--acc);color:var(--on)}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+</style>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
+const add=(...n)=>app.append(...n);
+const btn=(t,f,c)=>{const b=el('button',t,c);b.onclick=f;return b};
+const go=f=>{app.textContent='';f();scrollTo(0,0)};
+const back=()=>add(btn('← Accueil',()=>go(home)));
+function home(){
+ add(el('p','MonCoach Muscu','a'),el('h1','Prêt pour ta séance ?'),el('p','Version d\u2019essai gratuite : aucun paiement.','m'),
+ btn('Coach : crée ma séance',()=>go(()=>coach([])),'p'),btn('Programme 1 mois',()=>go(()=>prog(0))));
+}
+function prog(w){
+ back();add(el('h1','Programme 1 mois'),el('p','Débutant, sans matériel. Lundi, mercredi, vendredi.','m'));
+ const r=el('div','','row');for(let i=0;i<4;i++)r.append(btn('S'+(i+1),()=>go(()=>prog(i)),i===w?'p':''));
+ const s=[2,3,3,3][w],n=[8,8,10,12][w],g=[20,20,25,30][w],x=s+' × '+n;
+ add(r,el('p','Semaine '+(w+1),'a'),
+ el('div','Lundi : jambes\nSquats '+x+'\nFentes '+x+' par jambe\nPont fessier '+x,'card'),
+ el('div','Mercredi : haut du corps\nPompes sur les genoux '+x+'\nPompes contre un mur '+x+'\nSuperman '+x,'card'),
+ el('div','Vendredi : abdos et gainage\nGainage '+s+' × '+g+' s\nDead bug '+x+'\nSquats '+x,'card'),
+ el('p','Échauffement 5 min. Repos 1 min entre les séries. Arrête si tu as mal.','m'));
+}
+const Q=[['Combien de temps tu veux y mettre ?',['15 minutes','30 minutes','45 minutes']],['Tu as quel matériel ?',['Aucun','Haltères','Salle avec machines']],['Ton niveau ?',['Je débute','J\u2019ai l\u2019habitude']],['Tu as quel âge ?',['Moins de 18 ans','18 ans ou plus']],['Quels muscles ?',['Tout le corps','Haut du corps','Jambes']],['Combien de jours par semaine ?',['2 jours','3 jours','4 jours']]];
+const M=[
+[['Squats','Pompes (genoux si besoin)','Fentes','Gainage','Pont fessier'],['Squat avec un haltère','Développé haltères','Rowing haltère','Fentes avec haltères','Gainage'],['Presse à jambes','Machine pectoraux','Tirage vertical','Rowing assis','Gainage']],
+[['Pompes (genoux si besoin)','Pompes contre un mur','Superman','Gainage','Gainage sur le côté'],['Développé haltères','Rowing haltère','Élévations latérales','Curl biceps','Gainage'],['Machine pectoraux','Tirage vertical','Rowing assis','Machine épaules','Gainage']],
+[['Squats','Fentes','Pont fessier','Mollets debout','Squats sumo'],['Squat avec un haltère','Fentes avec haltères','Soulevé de terre jambes tendues','Mollets avec haltères','Pont fessier avec haltère'],['Presse à jambes','Leg extension','Leg curl','Machine à mollets','Machine abducteurs']]];
+function coach(a){
+ back();add(el('h1','Coach'));const n=a.length;
+ if(n<Q.length){add(el('p','Question '+(n+1)+' / '+Q.length,'m'),el('div',Q[n][0],'card'));
+  Q[n][1].forEach((l,i)=>add(btn(l,()=>go(()=>coach([...a,i])))));return}
+ const s=(a[0]===0||a[2]===0)?2:3;
+ add(el('p',Q[0][1][a[0]]+', '+Q[5][1][a[5]]+' par semaine','a'),
+ el('div',M[a[4]][a[1]].slice(0,3+a[0]).map(m=>m+' : '+s+(m.startsWith('Gainage')?' × 20 s':' × 10')).join('\n'),'card'),
+ el('p',(a[3]===0||a[2]===0)?'Charges légères, sans chercher ton maximum. Fais-toi montrer les mouvements par un adulte qualifié (coach, prof de sport).':'Échauffe-toi et choisis une charge que tu contrôles. Arrête si tu as mal.','m'),
+ el('p','Laisse au moins un jour de repos pour un même muscle.','m'),btn('Recommencer',()=>go(()=>coach([])),'p'));
+}
+go(home);
+</script>
